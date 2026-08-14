@@ -11,7 +11,7 @@
 #   （parameter.txt、MiniLoaderAll.bin、uboot.img、boot.img、rootfs.img）
 #
 # 输出：
-#   SDK 根目录下的 update.img（可直接用 RKDevTool / upgrade_tool 烧录）
+#   rockdev/update.img（可直接用 RKDevTool / upgrade_tool 烧录）
 #
 # 用法：
 #   ./mk-updateimg.sh
@@ -41,8 +41,8 @@ IMAGE_MAKER="$PACK_TOOL_DIR/rkImageMaker"  # 把 loader + 固件包合成 update
 # 固件镜像目录：本脚本同级的 rockdev/
 FIRMWARE_DIR="$SDK_DIR/rockdev"
 
-# 最终产物：放在 SDK 根目录，方便拷贝/烧录
-TARGET="$SDK_DIR/update.img"
+# 最终产物：放在 rockdev/，与输入镜像放在一起
+TARGET="$FIRMWARE_DIR/update.img"
 
 # 临时工作目录（打完包后由 trap 自动清理）
 # 使用 SDK 根下的隐藏目录，避免 /tmp 空间不足或权限问题
@@ -355,6 +355,6 @@ echo "Packing..."
 "$IMAGE_MAKER" -"$TAG" MiniLoaderAll.bin \
 	update.raw.img update.img -os_type:androidos
 
-# 拷贝到 SDK 根目录（不用软链，方便直接带走）
+# 拷贝到 rockdev/（不用软链，方便直接带走）
 cp -f update.img "$TARGET"
 echo "Done: $TARGET ($(du -h "$TARGET" | cut -f1))"
