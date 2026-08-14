@@ -1,0 +1,12 @@
+[submodule "buildroot"]
+	path = buildroot
+	url = git@github.com:strongercjd/buildroot.git
+	branch = dev-2025.02.x
+[submodule "kernel-rv1126b"]
+	path = kernel-rv1126b
+	url = git@github.com:strongercjd/kernel-rv1126b.git
+	branch = master
+[submodule "uboot-rv1126b"]
+	path = uboot-rv1126b
+	url = git@github.com:strongercjd/uboot-rv1126b.git
+	branch = master
