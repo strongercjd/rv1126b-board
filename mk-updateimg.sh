@@ -67,17 +67,51 @@ die()
 	exit 1
 }
 
+# rockdev/ 缺镜像时给出软链示例，方便对照准备输入文件
+print_rockdev_hint()
+{
+	local f="$1"
+
+	case "$f" in
+		"$FIRMWARE_DIR"/*|MiniLoaderAll.bin|uboot.img|boot.img|rootfs.img|parameter.txt)
+			;;
+		*)
+			return
+			;;
+	esac
+
+	cat >&2 << EOF
+
+Expected $FIRMWARE_DIR layout (example):
+  boot.img -> ../kernel/boot.img
+  MiniLoaderAll.bin -> ../u-boot/rv1126b_spl_loader_v1.03.103.bin
+  parameter.txt
+  rootfs.img -> ../../buildroot/output/rv1126b_eco/images/rootfs.ext2
+  uboot.img -> ../u-boot/uboot.img
+EOF
+}
+
 # 检查文件可读，否则报错退出
 # 若是软链接，还要确认链接目标仍然存在（避免悬空软链）
 need_file()
 {
 	local f="$1"
+	local msg=""
 
 	if [ -L "$f" ]; then
-		[ -e "$f" ] || die "$f is a broken symlink -> $(readlink "$f")"
-		[ -r "$f" ] || die "$f is not readable"
-	else
-		[ -r "$f" ] || die "$f is missing"
+		if [ ! -e "$f" ]; then
+			msg="$f is a broken symlink -> $(readlink "$f")"
+		elif [ ! -r "$f" ]; then
+			msg="$f is not readable"
+		fi
+	elif [ ! -r "$f" ]; then
+		msg="$f is missing"
+	fi
+
+	if [ -n "$msg" ]; then
+		echo "Error: $msg" >&2
+		print_rockdev_hint "$f"
+		exit 1
 	fi
 }
 
